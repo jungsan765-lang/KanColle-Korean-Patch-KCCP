@@ -1,0 +1,12 @@
+{
+	"name": "KanColle Korean Patch",
+	"version": "1.0.0",
+	"authors": [
+		"jungsan765-lang"
+	],
+	"requireScripts": true,
+	"url": "https://github.com/jungsan765-lang/KanColle-Korean-Patch-KCCP",
+	"updateUrl": "https://raw.githubusercontent.com/jungsan765-lang/KanColle-Korean-Patch-KCCP/master/KR-patch.mod.json",
+	"downloadUrl": "https://github.com/jungsan765-lang/KanColle-Korean-Patch-KCCP/archive/master.zip",
+	"size": 147973513
+}
