@@ -586,5 +586,8 @@
 	"PL101(偵察)": "PL101 (정찰)",
 	"PL101(爆装)": "PL101 (폭장)",
 	"V-156F(SB2U輸出型)": "V-156F (SB2U 수출형)",
-	"G-36A(F4F輸出型)": "G-36A (F4F 수출형)"
+	"G-36A(F4F輸出型)": "G-36A (F4F 수출형)",
+	"Type124 ASDIC": "124형 ASDIC",
+	"Type144/147 ASDIC": "144/147형 ASDIC",
+	"HF/DF + Type144/147 ASDIC": "HF/DF + 144/147형 ASDIC"
 }
