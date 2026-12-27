@@ -11,10 +11,37 @@
         const OG = Object.getOwnPropertyDescriptor(PIXI.Text.prototype, "text");
         if (!OG || typeof OG.set !== "function" || typeof OG.get !== "function" || OG.set.__kctKr) return;
         const TLS = KCT_TLS, has = Object.prototype.hasOwnProperty;
-        const RX = [];
-        for (const [from, to] of KCT_REPLACEMENTS) {
-            try { RX.push([new RegExp(from, "gm"), to]); } catch (e) { /* a pattern this browser can't read: skipped */ }
+        // (the letters every match of a pattern must hold: Japanese or Korean ones standing outside every group and class, not
+        // made optional by ? * {, in a pattern with no | at its top. None found, or a pattern written another way: an empty
+        // list, and that rule is always run.)
+        function mustChars(src) {
+            const out = []; let depth = 0, cls = false;
+            for (let i = 0; i < src.length; i++) {
+                const ch = src[i], c = src.charCodeAt(i);
+                if (ch === "\\") { i++; continue; }
+                if (cls) { if (ch === "]") cls = false; continue; }
+                if (ch === "[") { cls = true; continue; }
+                if (ch === "(") { depth++; continue; }
+                if (ch === ")") { depth--; continue; }
+                if (depth) continue;
+                if (ch === "|") return [];
+                if (c < 0x80 || (c >= 0xd800 && c <= 0xdfff)) continue;
+                const nx = src[i + 1]; if (nx === "?" || nx === "*" || nx === "{") continue;
+                out.push(c);
+            }
+            return out;
         }
+        const RX = [], MUST = [];
+        for (const [from, to] of KCT_REPLACEMENTS) {
+            try { RX.push([new RegExp(from, "gm"), to]); MUST.push(mustChars(String(from))); } catch (e) { /* a pattern this browser can't read: skipped */ }
+        }
+        // (one letter for each rule — its rarest among the rules —: a rule whose letter a text does not hold cannot match it)
+        const FREQ = new Map();
+        for (const cs of MUST) for (const c of new Set(cs)) FREQ.set(c, (FREQ.get(c) || 0) + 1);
+        const NEED = new Uint16Array(RX.length);
+        MUST.forEach((cs, i) => { let best = 0, bf = Infinity; for (const c of cs) { const f = FREQ.get(c); if (f < bf) { bf = f; best = c; } } NEED[i] = best; });
+        const SEEN = new Uint8Array(65536), MARKS = [];
+        const mark = s => { for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (!SEEN[c]) { SEEN[c] = 1; MARKS.push(c); } } };
 
         // ---- the letters. The game's two faces (UD Shin Go Light and Regular) have no Korean letters, so the browser would draw
         // them in whatever the device has, beside the game's own digits and letters. ignore-_font.json brings a Korean font
@@ -118,15 +145,25 @@
             }
             return { text, hasTags, scale, color, weight, line, leading };
         }
-        // (the regex list is long: what a text came out as is kept, so a number that is drawn again and again runs it once)
+        // (the regex list is long — thousands of rules, a third of a millisecond for one text on a PC and several times that on
+        // a phone —, and a screen can bring a hundred texts the dictionary does not hold (levels, counts, times) in one frame.
+        // A rule whose letter (NEED) the text does not hold is not run. SEEN = the letters of the text as it is now and was
+        // before — never fewer —, so no rule that could match is passed over, and the rules still run in their order. What a
+        // text came out as is kept as well, so a number that is drawn again and again runs the list once.)
         const memo = new Map();
         function translate(text) {
             if (typeof text !== "string" || text === "") return text;
             if (has.call(TLS, text)) return TLS[text];
             let out = memo.get(text);
             if (out !== undefined) return out;
-            out = text;
-            for (const r of RX) { r[0].lastIndex = 0; out = out.replace(r[0], r[1]); }
+            out = text; mark(out);
+            try {
+                for (let i = 0; i < RX.length; i++) {
+                    const c = NEED[i]; if (c && !SEEN[c]) continue;
+                    const r = RX[i]; r[0].lastIndex = 0;
+                    const nx = out.replace(r[0], r[1]); if (nx !== out) { out = nx; mark(out); }
+                }
+            } finally { for (let i = 0; i < MARKS.length; i++) SEEN[MARKS[i]] = 0; MARKS.length = 0; }
             if (memo.size > 6000) memo.clear();
             memo.set(text, out);
             return out;
