@@ -10,12 +10,12 @@
 
 ## 쓰는 법
 
-- KCCacheProxy: 이 저장소를 받아 `KR-patch.mod.json` 을 모드로 추가합니다.
+- KCCacheProxy: 이 저장소를 받아 `KO-patch.mod.json` 을 모드로 추가합니다.
 
 ## 구성
 
-- `KR-patch.mod.json` — 이름과 버전
-- `KR-patch/kcs2/js/main.js/` — 글 사전(`ignore-raw_text_translations`, `ignore-raw_text_translations_regex`)과 게임 안에서 도는 스크립트
-- `KR-patch/kcs2/img/`, `KR-patch/kcs2/resources/` — 그림. 폴더 이름이 게임 파일 경로이고, 그 안의 `original` 과 같은 그림을 `patched` 로 바꿉니다.
+- `KO-patch.mod.json` — 이름과 버전
+- `KO-patch/kcs2/js/main.js/` — 글 사전(`ignore-raw_text_translations`, `ignore-raw_text_translations_regex`)과 게임 안에서 도는 스크립트
+- `KO-patch/kcs2/img/`, `KO-patch/kcs2/resources/` — 그림. 폴더 이름이 게임 파일 경로이고, 그 안의 `original` 과 같은 그림을 `patched` 로 바꿉니다.
 
 함선 · 장비 · 임무 번역은 KC3改 의 한국어 번역을 바탕으로 했습니다. 스크립트는 KanColle English Patch 의 것을 바탕으로 했습니다.
